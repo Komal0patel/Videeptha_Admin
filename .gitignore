@@ -35,3 +35,22 @@ Thumbs.db
 # Logs
 # ======================
 *.log
+# Ignore zip files
+*.zip
+
+# Ignore media files
+*.mp4
+*.png
+*.jpg
+*.jpeg
+
+# Ignore backend media folder
+Veediptha_Admin-backend/media/
+
+# Node modules
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+venv/
