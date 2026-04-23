@@ -74,6 +74,10 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
                             <div className="w-full h-full bg-black rounded-xl border border-white/10 overflow-hidden">
                                 <video
                                     src={url}
+                                    autoPlay
+                                    muted
+                                    loop
+                                    playsInline
                                     className="w-full h-full object-cover"
                                 />
                                 <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">

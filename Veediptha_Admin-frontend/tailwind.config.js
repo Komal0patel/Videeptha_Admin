@@ -5,6 +5,11 @@ export default {
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
     ],
+    safelist: [
+        { pattern: /^text-(xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl)$/ },
+        { pattern: /^tracking-(tighter|tight|normal|wide|wider|widest)$/ },
+        { pattern: /^tracking-\[.*\]$/ },
+    ],
     theme: {
         extend: {
             colors: {

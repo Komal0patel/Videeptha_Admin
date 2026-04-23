@@ -1,0 +1,15 @@
+django
+django-environ
+mongoengine
+djangorestframework
+django-cors-headers
+djangorestframework-simplejwt
+django-mongodb-backend
+python-dateutil
+PyJWT
+pandas
+openpyxl
+pymongo
+cryptography
+requests
+google-auth

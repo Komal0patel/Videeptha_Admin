@@ -50,6 +50,8 @@ urlpatterns = [
     
     path('bulk-orders/', admin_views.AdminBulkOrderListView.as_view(), name='admin-bulk-order-list'),
     path('bulk-orders/<str:id>/', admin_views.AdminBulkOrderDetailView.as_view(), name='admin-bulk-order-detail'),
+    path('banners/', admin_views.AdminBannerListView.as_view(), name='admin-banner-list'),
+    path('banners/<str:id>/', admin_views.AdminBannerDetailView.as_view(), name='admin-banner-detail'),
     
     # Utility
     path('upload/', ImageUploadView.as_view(), name='image-upload'),

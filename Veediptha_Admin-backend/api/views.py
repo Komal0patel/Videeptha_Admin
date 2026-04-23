@@ -3,12 +3,12 @@ from .permissions import IsRoleBasedAdminOrReadOnly, IsSuperAdmin
 import datetime
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import Page, Product, MainCategory, SubCategory, Coupon, Story, Hero, Navigation, Theme, Policy, Promotion, SupportTicket, Order, Stock, BulkOrder
+from .models import Page, Product, MainCategory, SubCategory, Coupon, Story, Hero, Navigation, Theme, Policy, Promotion, SupportTicket, Order, Stock, BulkOrder, Banner
 from .serializers import (
     PageSerializer, PageListSerializer, ProductSerializer, MainCategorySerializer, SubCategorySerializer, 
     CouponSerializer, StorySerializer, StoryListSerializer, HeroSerializer, HeroLiteSerializer, NavigationSerializer,
     ThemeSerializer, PolicySerializer, OrderSerializer, StockSerializer, PromotionSerializer,
-    SupportTicketSerializer, BulkOrderSerializer
+    SupportTicketSerializer, BulkOrderSerializer, BannerSerializer
 )
 from accounts.models import AdminProfile
 from .catalog_services import export_catalog_to_excel, import_catalog_from_excel
@@ -410,6 +410,17 @@ class AdminBulkOrderListView(generics.ListAPIView):
         if self.request.user.is_staff:
             return BulkOrder.objects.all().order_by('-created_at')
         return BulkOrder.objects.none()
+
+class AdminBannerListView(generics.ListCreateAPIView):
+    queryset = Banner.objects.all().order_by('order')
+    serializer_class = BannerSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+class AdminBannerDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Banner.objects.all()
+    serializer_class = BannerSerializer
+    lookup_field = 'id'
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
 class AdminBulkOrderDetailView(generics.RetrieveUpdateAPIView):
     queryset = BulkOrder.objects.all()

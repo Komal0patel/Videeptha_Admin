@@ -186,6 +186,48 @@ class Hero(models.Model):
     def __str__(self):
         return self.title
 
+class Banner(models.Model):
+    id = ObjectIdAutoField(primary_key=True)
+    title = models.CharField(max_length=255)
+    subtitle = models.CharField(max_length=255, blank=True, null=True)
+    description = models.TextField(blank=True, null=True)
+    images = models.JSONField(default=list) # List of 5-6 image URLs
+    titleTopGap = models.CharField(max_length=20, blank=True, null=True)
+    titleBottomGap = models.CharField(max_length=20, blank=True, null=True)
+    subtitleTopGap = models.CharField(max_length=20, blank=True, null=True)
+    subtitleBottomGap = models.CharField(max_length=20, blank=True, null=True)
+    descriptionTopGap = models.CharField(max_length=20, blank=True, null=True)
+    descriptionBottomGap = models.CharField(max_length=20, blank=True, null=True)
+    ctaText = models.CharField(max_length=100, blank=True, null=True)
+    ctaLink = models.CharField(max_length=255, blank=True, null=True)
+    ctaTextColor = models.CharField(max_length=50, default='#000000')
+    ctaBgColor = models.CharField(max_length=50, default='#ffffff')
+    videoUrl = models.CharField(max_length=255, blank=True, null=True)  # Optional video URL for banner
+    is_active = models.BooleanField(default=True)
+    order = models.IntegerField(default=0)
+    speed = models.IntegerField(default=2000) # Rotation speed in ms
+    titleColor = models.CharField(max_length=50, default='#ffffff')
+    subtitleColor = models.CharField(max_length=50, default='#cccccc')
+    descriptionColor = models.CharField(max_length=50, default='#999999')
+    titleSize = models.CharField(max_length=50, default='text-5xl')
+    subtitleSize = models.CharField(max_length=50, default='text-xl')
+    descriptionSize = models.CharField(max_length=50, default='text-base')
+    titleSpacing = models.CharField(max_length=50, default='tracking-tighter')
+    subtitleSpacing = models.CharField(max_length=50, default='tracking-[0.4em]')
+    descriptionSpacing = models.CharField(max_length=50, default='tracking-normal')
+    titleFont = models.CharField(max_length=100, default='Outfit')
+    subtitleFont = models.CharField(max_length=100, default='Outfit')
+    descriptionFont = models.CharField(max_length=100, default='Outfit')
+    show_leaf = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'banners'
+
+    def __str__(self):
+        return self.title
+
 class NavigationItem(models.Model):
     label = models.CharField(max_length=100)
     link = models.CharField(max_length=255)

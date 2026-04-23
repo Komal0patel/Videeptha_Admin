@@ -38,8 +38,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
     const menuItems = [
         { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
-        { icon: Image, label: 'Hero Section', path: '/hero' },
-        { icon: Tag, label: 'Banners & Offers', path: '/promotions' },
+        { icon: Image, label: 'Home Architect', path: '/hero' },
         { icon: FileText, label: 'Page Builder', path: '/pages' },
         { icon: LinkIcon, label: 'Navigation', path: '/navigation' },
         { icon: FileText, label: 'Village Stories', path: '/stories' },
