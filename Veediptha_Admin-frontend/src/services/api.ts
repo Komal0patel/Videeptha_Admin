@@ -33,45 +33,45 @@ api.interceptors.response.use(
 );
 
 export const pageService = {
-    getPages: () => api.get('/pages/'),
-    getPage: (id: string) => api.get(`/pages/${id}/`),
-    createPage: (data: any) => api.post('/pages/', data),
-    updatePage: (id: string, data: any) => api.patch(`/pages/${id}/`, data),
-    deletePage: (id: string) => api.delete(`/pages/${id}/`),
+    getPages: () => api.get('pages/'),
+    getPage: (id: string) => api.get(`pages/${id}/`),
+    createPage: (data: any) => api.post('pages/', data),
+    updatePage: (id: string, data: any) => api.patch(`pages/${id}/`, data),
+    deletePage: (id: string) => api.delete(`pages/${id}/`),
 };
 
 export const bannerService = {
-    getBanners: () => api.get('/banners/'),
-    getBanner: (id: string) => api.get(`/banners/${id}/`),
-    createBanner: (data: any) => api.post('/banners/', data),
-    updateBanner: (id: string, data: any) => api.put(`/banners/${id}/`, data),
-    deleteBanner: (id: string) => api.delete(`/banners/${id}/`),
+    getBanners: () => api.get('banners/'),
+    getBanner: (id: string) => api.get(`banners/${id}/`),
+    createBanner: (data: any) => api.post('banners/', data),
+    updateBanner: (id: string, data: any) => api.put(`banners/${id}/`, data),
+    deleteBanner: (id: string) => api.delete(`banners/${id}/`),
 };
 
 export const productService = {
-    getProducts: () => api.get('/products/'),
-    getProduct: (id: string) => api.get(`/products/${id}/`),
-    createProduct: (data: any) => api.post('/products/', data),
-    updateProduct: (id: string, data: any) => api.patch(`/products/${id}/`, data),
-    deleteProduct: (id: string) => api.delete(`/products/${id}/`),
+    getProducts: () => api.get('products/'),
+    getProduct: (id: string) => api.get(`products/${id}/`),
+    createProduct: (data: any) => api.post('products/', data),
+    updateProduct: (id: string, data: any) => api.patch(`products/${id}/`, data),
+    deleteProduct: (id: string) => api.delete(`products/${id}/`),
 };
 
 export const authService = {
-    login: (credentials: any) => api.post('/accounts/login/', credentials),
-    getMe: () => api.get('/accounts/me/'),
+    login: (credentials: any) => api.post('accounts/login/', credentials),
+    getMe: () => api.get('accounts/me/'),
 };
 
 export const promotionService = {
-    getPromotions: () => api.get('/promotions/'),
-    getPromotion: (id: string) => api.get(`/promotions/${id}/`),
-    createPromotion: (data: any) => api.post('/promotions/', data),
-    updatePromotion: (id: string, data: any) => api.put(`/promotions/${id}/`, data),
-    deletePromotion: (id: string) => api.delete(`/promotions/${id}/`),
+    getPromotions: () => api.get('promotions/'),
+    getPromotion: (id: string) => api.get(`promotions/${id}/`),
+    createPromotion: (data: any) => api.post('promotions/', data),
+    updatePromotion: (id: string, data: any) => api.put(`promotions/${id}/`, data),
+    deletePromotion: (id: string) => api.delete(`promotions/${id}/`),
 };
 
 export const heroService = {
-    getHero: () => api.get('/hero/'),
-    updateHero: (data: any) => api.put('/hero/', data),
+    getHero: () => api.get('hero/'),
+    updateHero: (data: any) => api.put('hero/', data),
 };
 
 export default api;

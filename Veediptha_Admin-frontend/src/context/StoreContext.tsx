@@ -102,17 +102,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             };
 
             await Promise.all([
-                fetchItem('/products/', setProducts),
-                fetchItem('/pages/', setPages),
-                fetchItem('/coupons/', setCoupons),
-                fetchItem('/main-categories/', setMainCategories),
-                fetchItem('/sub-categories/', setSubCategories),
-                fetchItem('/stories/', setStories),
-                fetchItem('/orders/', setOrders),
-                fetchItem('/bulk-orders/', setBulkOrders),
-                fetchItem('/stock/', setStocks),
-                fetchItem('/navigation/', setNavigation),
-                fetchItem('/promotions/', setPromotions)
+                fetchItem('products/', setProducts),
+                fetchItem('pages/', setPages),
+                fetchItem('coupons/', setCoupons),
+                fetchItem('main-categories/', setMainCategories),
+                fetchItem('sub-categories/', setSubCategories),
+                fetchItem('stories/', setStories),
+                fetchItem('orders/', setOrders),
+                fetchItem('bulk-orders/', setBulkOrders),
+                fetchItem('stock/', setStocks),
+                fetchItem('navigation/', setNavigation),
+                fetchItem('promotions/', setPromotions)
             ]);
 
         } catch (err: any) {
@@ -130,7 +130,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Products
     const addProduct = async (product: Product) => {
         try {
-            const res = await api.post('/products/', product);
+            const res = await api.post('products/', product);
             setProducts([...products, res.data]);
         } catch (err: any) {
             console.error(err);
@@ -140,7 +140,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateProduct = async (id: string, product: Product) => {
         try {
-            const res = await api.put(`/products/${id}/`, product);
+            const res = await api.put(`products/${id}/`, product);
             setProducts(products.map((p: Product) => (p.id === id || p._id === id) ? res.data : p));
         } catch (err: any) {
             console.error(err);
@@ -150,14 +150,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const deleteProduct = async (id: string) => {
         try {
-            await api.delete(`/products/${id}/`);
+            await api.delete(`products/${id}/`);
             setProducts(products.filter(p => p.id !== id && p._id !== id));
         } catch (err) { console.error(err); }
     };
 
     const bulkUpdateProducts = async (ids: string[], updates: Partial<Product>) => {
         try {
-            await api.post('/products/bulk-update/', { ids, updates });
+            await api.post('products/bulk-update/', { ids, updates });
             // Update local state for all updated products
             setProducts(products.map(p => {
                 if (ids.includes(p.id || p._id || '')) {
@@ -174,7 +174,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Pages
     const addPage = async (page: Page) => {
         try {
-            const res = await api.post('/pages/', page);
+            const res = await api.post('pages/', page);
             setPages([...pages, res.data]);
             return res.data;
         } catch (err: any) {
@@ -185,7 +185,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updatePage = async (id: string, page: Page) => {
         try {
-            const res = await api.put(`/pages/${id}/`, page);
+            const res = await api.put(`pages/${id}/`, page);
             setPages(pages.map((p: Page) => (p.id === id || p._id === id) ? res.data : p));
             return res.data;
         } catch (err: any) {
@@ -196,7 +196,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const deletePage = async (id: string) => {
         try {
-            await api.delete(`/pages/${id}/`);
+            await api.delete(`pages/${id}/`);
             setPages(pages.filter((p: Page) => (p.id !== id && p._id !== id)));
         } catch (err) { console.error(err); }
     };
@@ -204,21 +204,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Coupons
     const addCoupon = async (coupon: Coupon) => {
         try {
-            const res = await api.post('/coupons/', coupon);
+            const res = await api.post('coupons/', coupon);
             setCoupons([...coupons, res.data]);
         } catch (err) { console.error(err); }
     };
 
     const updateCoupon = async (id: string, coupon: Coupon) => {
         try {
-            const res = await api.put(`/coupons/${id}/`, coupon);
+            const res = await api.put(`coupons/${id}/`, coupon);
             setCoupons(coupons.map((c: Coupon) => (c.id === id || c._id === id) ? res.data : c));
         } catch (err) { console.error(err); }
     };
 
     const deleteCoupon = async (id: string) => {
         try {
-            await api.delete(`/coupons/${id}/`);
+            await api.delete(`coupons/${id}/`);
             setCoupons(coupons.filter((c: Coupon) => (c.id !== id && c._id !== id)));
         } catch (err) { console.error(err); }
     };
@@ -226,7 +226,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Categories
     const addMainCategory = async (category: Partial<MainCategory>) => {
         try {
-            const res = await api.post('/main-categories/', category);
+            const res = await api.post('main-categories/', category);
             setMainCategories([...mainCategories, res.data]);
         } catch (err) {
             setError('Failed to add main category');
@@ -235,7 +235,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateMainCategory = async (id: string, category: Partial<MainCategory>) => {
         try {
-            const res = await api.put(`/main-categories/${id}/`, category);
+            const res = await api.put(`main-categories/${id}/`, category);
             setMainCategories(mainCategories.map(c => (c.id === id || c._id === id) ? res.data : c));
         } catch (err) {
             setError('Failed to update main category');
@@ -244,7 +244,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const deleteMainCategory = async (id: string) => {
         try {
-            await api.delete(`/main-categories/${id}/`);
+            await api.delete(`main-categories/${id}/`);
             setMainCategories(mainCategories.filter(c => c.id !== id && c._id !== id));
         } catch (err) {
             setError('Failed to delete main category');
@@ -253,7 +253,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const addSubCategory = async (category: Partial<SubCategory>) => {
         try {
-            const res = await api.post('/sub-categories/', category);
+            const res = await api.post('sub-categories/', category);
             setSubCategories([...subCategories, res.data]);
         } catch (err) {
             setError('Failed to add sub category');
@@ -262,7 +262,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateSubCategory = async (id: string, category: Partial<SubCategory>) => {
         try {
-            const res = await api.put(`/sub-categories/${id}/`, category);
+            const res = await api.put(`sub-categories/${id}/`, category);
             setSubCategories(subCategories.map(c => (c.id === id || c._id === id) ? res.data : c));
         } catch (err) {
             setError('Failed to update sub category');
@@ -271,7 +271,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const deleteSubCategory = async (id: string) => {
         try {
-            await api.delete(`/sub-categories/${id}/`);
+            await api.delete(`sub-categories/${id}/`);
             setSubCategories(subCategories.filter(c => c.id !== id && c._id !== id));
         } catch (err) {
             setError('Failed to delete sub category');
@@ -281,7 +281,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Stories
     const addStory = async (story: Story) => {
         try {
-            const res = await api.post('/stories/', story);
+            const res = await api.post('stories/', story);
             setStories([...stories, res.data]);
             return res.data;
         } catch (err: any) {
@@ -292,7 +292,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateStory = async (id: string, story: Story) => {
         try {
-            const res = await api.put(`/stories/${id}/`, story);
+            const res = await api.put(`stories/${id}/`, story);
             setStories(stories.map((s: Story) => (s.id === id || s._id === id) ? res.data : s));
             return res.data;
         } catch (err: any) {
@@ -303,7 +303,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const deleteStory = async (id: string) => {
         try {
-            await api.delete(`/stories/${id}/`);
+            await api.delete(`stories/${id}/`);
             setStories(stories.filter((s: Story) => (s.id !== id && s._id !== id)));
         } catch (err) { console.error(err); }
     };
@@ -319,7 +319,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateOrder = async (id: string, orderData: Partial<Order>) => {
         try {
-            const res = await api.put(`/orders/${id}/`, orderData);
+            const res = await api.put(`orders/${id}/`, orderData);
             setOrders(orders.map((o: Order) => (o.id === id || o._id === id) ? res.data : o));
         } catch (err: any) {
             console.error(err);
@@ -329,7 +329,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateBulkOrder = async (id: string, orderData: Partial<BulkOrder>) => {
         try {
-            const res = await api.put(`/bulk-orders/${id}/`, orderData);
+            const res = await api.put(`bulk-orders/${id}/`, orderData);
             setBulkOrders(bulkOrders.map((o: BulkOrder) => (o.id === id || o._id === id) ? res.data : o));
         } catch (err: any) {
             console.error(err);
@@ -339,7 +339,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateStock = async (productId: string, quantity: number, reason: string) => {
         try {
-            const response = await api.post(`/admin/stock/${productId}/update/`, { 
+            const response = await api.post(`admin/stock/${productId}/update/`, { 
                 quantity, 
                 reason 
             });
@@ -356,7 +356,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updateNavigation = async (nav: Navigation) => {
         try {
-            const res = await api.put('/navigation/', nav);
+            const res = await api.put('navigation/', nav);
             setNavigation(res.data);
         } catch (err: any) {
             console.error(err);
@@ -367,7 +367,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Promotions
     const addPromotion = async (promo: Promotion) => {
         try {
-            const res = await api.post('/promotions/', promo);
+            const res = await api.post('promotions/', promo);
             setPromotions([...promotions, res.data]);
         } catch (err: any) {
             console.error('Failed to add promotion:', err);
@@ -377,7 +377,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const updatePromotion = async (id: string, promo: Promotion) => {
         try {
-            const res = await api.put(`/promotions/${id}/`, promo);
+            const res = await api.put(`promotions/${id}/`, promo);
             setPromotions(promotions.map((p: Promotion) => (p.id === id || p._id === id) ? res.data : p));
         } catch (err: any) {
             console.error('Failed to update promotion:', err);
@@ -387,7 +387,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const deletePromotion = async (id: string) => {
         try {
-            await api.delete(`/promotions/${id}/`);
+            await api.delete(`promotions/${id}/`);
             setPromotions(promotions.filter((p: Promotion) => (p.id !== id && p._id !== id)));
         } catch (err: any) {
             console.error(err);
@@ -396,7 +396,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const exportCatalog = async () => {
         try {
-            const res = await api.get('/products/export/', { responseType: 'blob' });
+            const res = await api.get('products/export/', { responseType: 'blob' });
             const url = window.URL.createObjectURL(new Blob([res.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -414,7 +414,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const formData = new FormData();
         formData.append('file', file);
         try {
-            const res = await api.post('/products/import/', formData, {
+            const res = await api.post('products/import/', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             await fetchData(); // Refresh local state

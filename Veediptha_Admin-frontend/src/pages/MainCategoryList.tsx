@@ -2,16 +2,27 @@ import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { 
     Plus, Search, Edit3, Trash2, Image as ImageIcon, 
-    Tag, X, Save, Link
+    X, Save, Layers
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { MainCategory } from '../types';
+import { API_BASE } from '../config';
 
 const MainCategoryList = () => {
     const { mainCategories, addMainCategory, updateMainCategory, deleteMainCategory } = useStore();
     const [isEditorOpen, setIsEditorOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Partial<MainCategory> | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const resolveImageUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `${API_BASE}${path}`;
+    };
 
     const filteredCategories = mainCategories.filter(cat => 
         cat.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -82,7 +93,7 @@ const MainCategoryList = () => {
                     >
                         <div className="relative h-48 rounded-[2rem] overflow-hidden bg-white/5">
                             {category.media_url ? (
-                                <img src={category.media_url} alt="" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                <img src={resolveImageUrl(category.media_url)} alt="" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center text-slate-800">
                                     <ImageIcon size={48} strokeWidth={1.5} />
@@ -164,7 +175,7 @@ const MainCategoryList = () => {
                                         required
                                         type="text"
                                         value={editingCategory?.name}
-                                        onChange={e => setEditingCategory({...editingCategory!, name: e.target.value})}
+                                        onChange={e => setEditingCategory(prev => prev ? {...prev, name: e.target.value} : null)}
                                         className="w-full bg-white/[0.02] border border-white/5 rounded-2xl px-6 py-5 text-white font-bold outline-none focus:ring-2 focus:ring-primary-500"
                                         placeholder="Enter category name..."
                                     />
@@ -176,7 +187,7 @@ const MainCategoryList = () => {
                                         required
                                         type="text"
                                         value={editingCategory?.slug}
-                                        onChange={e => setEditingCategory({...editingCategory!, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')})}
+                                        onChange={e => setEditingCategory(prev => prev ? {...prev, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')} : null)}
                                         className="w-full bg-white/[0.02] border border-white/5 rounded-2xl px-6 py-5 text-primary-400 font-mono text-sm outline-none focus:ring-2 focus:ring-primary-500"
                                         placeholder="category-slug"
                                     />
@@ -186,12 +197,12 @@ const MainCategoryList = () => {
                                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Display Image URL</label>
                                     <div className="flex gap-4">
                                         <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/5 shrink-0 overflow-hidden">
-                                            {editingCategory?.media_url ? <img src={editingCategory.media_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-slate-800"><ImageIcon size={20} /></div>}
+                                            {editingCategory?.media_url ? <img src={resolveImageUrl(editingCategory.media_url)} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-slate-800"><ImageIcon size={20} /></div>}
                                         </div>
                                         <input 
                                             type="text"
                                             value={editingCategory?.media_url}
-                                            onChange={e => setEditingCategory({...editingCategory!, media_url: e.target.value})}
+                                            onChange={e => setEditingCategory(prev => prev ? {...prev, media_url: e.target.value} : null)}
                                             className="flex-1 bg-white/[0.02] border border-white/5 rounded-2xl px-6 py-5 text-white text-xs outline-none focus:ring-2 focus:ring-primary-500"
                                             placeholder="Paste image link here..."
                                         />
@@ -203,7 +214,7 @@ const MainCategoryList = () => {
                                     <textarea 
                                         rows={4}
                                         value={editingCategory?.description}
-                                        onChange={e => setEditingCategory({...editingCategory!, description: e.target.value})}
+                                        onChange={e => setEditingCategory(prev => prev ? {...prev, description: e.target.value} : null)}
                                         className="w-full bg-white/[0.02] border border-white/5 rounded-2xl px-6 py-5 text-white text-sm outline-none focus:ring-2 focus:ring-primary-500 resize-none"
                                         placeholder="Brief categorization details..."
                                     />
@@ -216,7 +227,7 @@ const MainCategoryList = () => {
                                     </div>
                                     <button 
                                         type="button"
-                                        onClick={() => setEditingCategory({...editingCategory!, is_active: !editingCategory?.is_active})}
+                                        onClick={() => setEditingCategory(prev => prev ? {...prev, is_active: !prev.is_active} : null)}
                                         className={`w-14 h-8 rounded-full transition-all relative ${editingCategory?.is_active ? 'bg-primary-500' : 'bg-slate-800'}`}
                                     >
                                         <div className={`absolute top-1 w-6 h-6 rounded-full bg-white transition-all ${editingCategory?.is_active ? 'right-1' : 'left-1'}`} />

@@ -32,6 +32,16 @@ const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL || 'http://localhost:5176';
 const PageEditor = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const resolveMediaUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `https://testsitesdev.cloud${path}`;
+    };
     const { pages, addPage, updatePage } = useStore();
     const isNew = !id || id === 'new';
 
@@ -488,13 +498,13 @@ const PageEditor = () => {
                                                     return { background: `linear-gradient(${dir}, ${stops.join(', ')})` };
                                                 }
                                                 if (bg.background_type === 'color') return { backgroundColor: section.styles?.backgroundColor || '#0c0f12' };
-                                                if (bg.background_type === 'image' && bg.background_image) return { backgroundImage: `url(${bg.background_image})`, backgroundSize: 'cover', backgroundPosition: 'center' };
+                                                if (bg.background_type === 'image' && bg.background_image) return { backgroundImage: `url(${resolveMediaUrl(bg.background_image)})`, backgroundSize: 'cover', backgroundPosition: 'center' };
                                                 return { backgroundColor: '#0c0f12' };
                                             })()}
                                         >
                                             {(section as any).background_type === 'video' && (section as any).background_video?.url && (
                                                 <video
-                                                    src={(section as any).background_video.url}
+                                                    src={resolveMediaUrl((section as any).background_video.url)}
                                                     autoPlay loop muted playsInline
                                                     className="absolute inset-0 w-full h-full object-cover opacity-40"
                                                 />
@@ -555,7 +565,7 @@ const PageEditor = () => {
                                                                 {block.type === 'image' && (
                                                                     <div className="aspect-[16/9] rounded-2xl bg-slate-900 flex items-center justify-center overflow-hidden border border-white/5 shadow-inner">
                                                                         {(block.content as any).url ? (
-                                                                            <img src={(block.content as any).url} className="w-full h-full object-cover" alt="Preview" />
+                                                                            <img src={resolveMediaUrl((block.content as any).url)} className="w-full h-full object-cover" alt="Preview" />
                                                                         ) : (
                                                                             <div className="flex flex-col items-center gap-3">
                                                                                 <ImageIcon className="text-slate-800" size={48} />
@@ -567,7 +577,7 @@ const PageEditor = () => {
                                                                 {block.type === 'video' && (
                                                                     <div className="aspect-video rounded-2xl bg-slate-900 flex items-center justify-center overflow-hidden border border-white/5 relative">
                                                                         {(block.content as any).url ? (
-                                                                            <video src={(block.content as any).url} controls className="w-full h-full object-cover" />
+                                                                            <video src={resolveMediaUrl((block.content as any).url)} controls className="w-full h-full object-cover" />
                                                                         ) : (
                                                                             <div className="flex flex-col items-center gap-3">
                                                                                 <div className="w-16 h-16 rounded-full bg-primary-500/20 flex items-center justify-center border border-primary-500/40">

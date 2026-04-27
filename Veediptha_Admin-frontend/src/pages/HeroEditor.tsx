@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Save, Tag, Plus, Trash2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { useStore } from '../context/StoreContext';
 import { cn } from '../utils/cn';
 import MediaUploader from '../components/MediaUploader';
 import { bannerService } from '../services/api';
@@ -73,6 +71,7 @@ export default function HeroEditor() {
     const fetchBanners = async () => {
         try {
             const res = await bannerService.getBanners();
+            console.log('FETCHED BANNERS:', res.data);
             const data = (res.data || []).map((b: BannerData) => ({
                 ...b,
                 speed: b.speed || 3000 // Default to 3s if not set
@@ -156,10 +155,10 @@ export default function HeroEditor() {
         if (url.startsWith('http') || url.startsWith('data:')) return url;
         
         let path = url.startsWith('/') ? url : `/${url}`;
-        if (!path.startsWith('/assets/') && !path.startsWith('/static/')) {
-            path = `/assets${path}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
         }
-        return `${API_BASE.replace('/api', '')}${path}`;
+        return `${API_BASE}${path}`;
     };
 
     if (loading) return (
@@ -169,7 +168,21 @@ export default function HeroEditor() {
     );
 
     return (
-        <div className="min-h-screen bg-[#0a0d08] text-white p-6 lg:p-8 overflow-x-hidden">
+        <div className="min-h-screen bg-[#0a0d08] text-white p-6 lg:p-8 overflow-x-hidden relative">
+            {/* Notification Toast */}
+            <AnimatePresence>
+                {msg && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: -20, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        className="fixed top-10 left-1/2 -translate-x-1/2 z-[1000] bg-amber-500 text-black px-8 py-3 rounded-full font-black text-[10px] uppercase tracking-[0.2em] shadow-[0_0_40px_rgba(245,158,11,0.4)] border border-amber-400"
+                    >
+                        {msg}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <div className="max-w-[1600px] mx-auto mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="space-y-3 max-w-2xl">
                     <div className="flex items-center gap-4">
@@ -338,16 +351,16 @@ export default function HeroEditor() {
                                                 </div>
                                                 
                                                  <div className="grid grid-cols-[1fr_480px] gap-6">
-                                                    <input value={editingBanner.title} onChange={e => setEditingBanner({...editingBanner, title: e.target.value})} placeholder="Title Content..." className="w-full bg-black/40 border border-white/5 rounded-xl px-6 py-4 text-xl font-black italic uppercase tracking-tighter outline-none focus:border-amber-500/50 transition-all shadow-inner" />
+                                                    <input value={editingBanner.title} onChange={e => setEditingBanner(prev => prev ? {...prev, title: e.target.value} : null)} placeholder="Title Content..." className="w-full bg-black/40 border border-white/5 rounded-xl px-6 py-4 text-xl font-black italic uppercase tracking-tighter outline-none focus:border-amber-500/50 transition-all shadow-inner" />
                                                     
                                                     <div className="grid grid-cols-4 gap-3">
                                                         <div className="bg-black/40 border border-white/5 rounded-xl p-1.5 flex flex-col gap-1.5 justify-center">
                                                             <div className="h-7 relative rounded-lg overflow-hidden border border-white/10">
-                                                                <input type="color" value={editingBanner.titleColor || '#000000'} onChange={e => setEditingBanner({...editingBanner, titleColor: e.target.value})} className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer" />
+                                                                <input type="color" value={editingBanner.titleColor || '#000000'} onChange={e => setEditingBanner(prev => prev ? {...prev, titleColor: e.target.value} : null)} className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer" />
                                                             </div>
-                                                            <input type="text" value={editingBanner.titleColor || ''} onChange={e => setEditingBanner({...editingBanner, titleColor: e.target.value})} placeholder="#HEX" className="bg-transparent text-[8px] font-mono text-center outline-none text-white/20" />
+                                                            <input type="text" value={editingBanner.titleColor || ''} onChange={e => setEditingBanner(prev => prev ? {...prev, titleColor: e.target.value} : null)} placeholder="#HEX" className="bg-transparent text-[8px] font-mono text-center outline-none text-white/20" />
                                                         </div>
-                                                        <select value={editingBanner.titleSize || "text-5xl"} onChange={e => setEditingBanner({...editingBanner, titleSize: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.titleSize || "text-5xl"} onChange={e => setEditingBanner(prev => prev ? {...prev, titleSize: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             {[
                                                                 'text-[10px]', 'text-[12px]', 'text-xs', 'text-sm', 'text-base', 
                                                                 'text-lg', 'text-xl', 'text-2xl', 'text-3xl', 'text-4xl', 
@@ -357,7 +370,7 @@ export default function HeroEditor() {
                                                                 <option key={s} value={s} className="bg-[#1a1d18] font-sans">{i + 1}</option>
                                                             ))}
                                                         </select>
-                                                        <select value={editingBanner.titleSpacing || "tracking-tighter"} onChange={e => setEditingBanner({...editingBanner, titleSpacing: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.titleSpacing || "tracking-tighter"} onChange={e => setEditingBanner(prev => prev ? {...prev, titleSpacing: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             {[
                                                                 'tracking-[-0.1em]', 'tracking-[-0.05em]', 'tracking-tighter', 'tracking-tight', 
                                                                 'tracking-normal', 'tracking-wide', 'tracking-wider', 'tracking-widest', 
@@ -366,7 +379,7 @@ export default function HeroEditor() {
                                                                 <option key={s} value={s} className="bg-[#1a1d18] font-sans">{i + 1}</option>
                                                             ))}
                                                         </select>
-                                                        <select value={editingBanner.titleFont || "Sans"} onChange={e => setEditingBanner({...editingBanner, titleFont: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[8px] font-black uppercase tracking-widest outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.titleFont || "Sans"} onChange={e => setEditingBanner(prev => prev ? {...prev, titleFont: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[8px] font-black uppercase tracking-widest outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             <option value="Serif" className="bg-[#1a1d18]">Serif</option>
                                                             <option value="Namaste" className="bg-[#1a1d18]">Namaste</option>
                                                             <option value="Sans" className="bg-[#1a1d18]">Sans</option>
@@ -375,7 +388,7 @@ export default function HeroEditor() {
 
                                                     <div className="flex flex-col gap-2">
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Top Gap</span>
-                                                        <select value={editingBanner.titleTopGap || "0"} onChange={e => setEditingBanner({...editingBanner, titleTopGap: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
+                                                        <select value={editingBanner.titleTopGap || "0"} onChange={e => setEditingBanner(prev => prev ? {...prev, titleTopGap: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
                                                             {[0,1,2,3,4,5,6,8,10,12,16,20].map((v, i) => (
                                                                 <option key={v} value={v} className="bg-[#1a1d18]">{i + 1}</option>
                                                             ))}
@@ -384,7 +397,7 @@ export default function HeroEditor() {
 
                                                     <div className="flex flex-col gap-2">
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Btm Gap</span>
-                                                        <select value={editingBanner.titleBottomGap || "0"} onChange={e => setEditingBanner({...editingBanner, titleBottomGap: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
+                                                        <select value={editingBanner.titleBottomGap || "0"} onChange={e => setEditingBanner(prev => prev ? {...prev, titleBottomGap: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
                                                             {[0,1,2,3,4,5,6,8,10,12,16,20].map((v, i) => (
                                                                 <option key={v} value={v} className="bg-[#1a1d18]">{i + 1}</option>
                                                             ))}
@@ -408,15 +421,15 @@ export default function HeroEditor() {
                                                 </div>
                                                 
                                                  <div className="grid grid-cols-[1fr_480px] gap-6">
-                                                    <input value={editingBanner.subtitle} onChange={e => setEditingBanner({...editingBanner, subtitle: e.target.value})} placeholder="Subtitle Content..." className="w-full bg-black/40 border border-white/5 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-[0.2em] outline-none focus:border-amber-500/50 transition-all text-white/60 shadow-inner" />
+                                                    <input value={editingBanner.subtitle} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitle: e.target.value} : null)} placeholder="Subtitle Content..." className="w-full bg-black/40 border border-white/5 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-[0.2em] outline-none focus:border-amber-500/50 transition-all text-white/60 shadow-inner" />
                                                     <div className="grid grid-cols-4 gap-3">
                                                         <div className="bg-black/40 border border-white/5 rounded-xl p-1.5 flex flex-col gap-1.5 justify-center">
                                                             <div className="h-7 relative rounded-lg overflow-hidden border border-white/10">
-                                                                <input type="color" value={editingBanner.subtitleColor || '#000000'} onChange={e => setEditingBanner({...editingBanner, subtitleColor: e.target.value})} className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer" />
+                                                                <input type="color" value={editingBanner.subtitleColor || '#000000'} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleColor: e.target.value} : null)} className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer" />
                                                             </div>
-                                                            <input type="text" value={editingBanner.subtitleColor || ''} onChange={e => setEditingBanner({...editingBanner, subtitleColor: e.target.value})} placeholder="#HEX" className="bg-transparent text-[8px] font-mono text-center outline-none text-white/20" />
+                                                            <input type="text" value={editingBanner.subtitleColor || ''} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleColor: e.target.value} : null)} placeholder="#HEX" className="bg-transparent text-[8px] font-mono text-center outline-none text-white/20" />
                                                         </div>
-                                                        <select value={editingBanner.subtitleSize || "text-xl"} onChange={e => setEditingBanner({...editingBanner, subtitleSize: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.subtitleSize || "text-xl"} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleSize: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             {[
                                                                 'text-[10px]', 'text-[12px]', 'text-xs', 'text-sm', 'text-base', 
                                                                 'text-lg', 'text-xl', 'text-2xl', 'text-3xl', 'text-4xl', 
@@ -426,7 +439,7 @@ export default function HeroEditor() {
                                                                 <option key={s} value={s} className="bg-[#1a1d18] font-sans">{i + 1}</option>
                                                             ))}
                                                         </select>
-                                                        <select value={editingBanner.subtitleSpacing || "tracking-widest"} onChange={e => setEditingBanner({...editingBanner, subtitleSpacing: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.subtitleSpacing || "tracking-widest"} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleSpacing: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             {[
                                                                 'tracking-[-0.1em]', 'tracking-[-0.05em]', 'tracking-tighter', 'tracking-tight', 
                                                                 'tracking-normal', 'tracking-wide', 'tracking-wider', 'tracking-widest', 
@@ -435,7 +448,7 @@ export default function HeroEditor() {
                                                                 <option key={s} value={s} className="bg-[#1a1d18] font-sans">{i + 1}</option>
                                                             ))}
                                                         </select>
-                                                        <select value={editingBanner.subtitleFont || "Sans"} onChange={e => setEditingBanner({...editingBanner, subtitleFont: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[8px] font-black uppercase tracking-widest outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.subtitleFont || "Sans"} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleFont: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[8px] font-black uppercase tracking-widest outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             <option value="Serif" className="bg-[#1a1d18]">Serif</option>
                                                             <option value="Namaste" className="bg-[#1a1d18]">Namaste</option>
                                                             <option value="Sans" className="bg-[#1a1d18]">Sans</option>
@@ -444,7 +457,7 @@ export default function HeroEditor() {
 
                                                     <div className="flex flex-col gap-2">
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Top Gap</span>
-                                                        <select value={editingBanner.subtitleTopGap || "0"} onChange={e => setEditingBanner({...editingBanner, subtitleTopGap: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
+                                                        <select value={editingBanner.subtitleTopGap || "0"} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleTopGap: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
                                                             {[0,1,2,3,4,5,6,8,10,12,16,20].map((v, i) => (
                                                                 <option key={v} value={v} className="bg-[#1a1d18]">{i + 1}</option>
                                                             ))}
@@ -453,7 +466,7 @@ export default function HeroEditor() {
 
                                                     <div className="flex flex-col gap-2">
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Btm Gap</span>
-                                                        <select value={editingBanner.subtitleBottomGap || "0"} onChange={e => setEditingBanner({...editingBanner, subtitleBottomGap: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
+                                                        <select value={editingBanner.subtitleBottomGap || "0"} onChange={e => setEditingBanner(prev => prev ? {...prev, subtitleBottomGap: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
                                                             {[0,1,2,3,4,5,6,8,10,12,16,20].map((v, i) => (
                                                                 <option key={v} value={v} className="bg-[#1a1d18]">{i + 1}</option>
                                                             ))}
@@ -477,15 +490,15 @@ export default function HeroEditor() {
                                                 </div>
                                                 
                                                  <div className="grid grid-cols-[1fr_480px] gap-6">
-                                                    <textarea value={editingBanner.description} onChange={e => setEditingBanner({...editingBanner, description: e.target.value})} placeholder="Narrative text..." className="w-full bg-black/40 border border-white/5 rounded-xl px-6 py-4 text-xs leading-relaxed outline-none focus:border-amber-500/50 transition-all text-white/40 h-24 resize-none shadow-inner" />
+                                                    <textarea value={editingBanner.description} onChange={e => setEditingBanner(prev => prev ? {...prev, description: e.target.value} : null)} placeholder="Narrative text..." className="w-full bg-black/40 border border-white/5 rounded-xl px-6 py-4 text-xs leading-relaxed outline-none focus:border-amber-500/50 transition-all text-white/40 h-24 resize-none shadow-inner" />
                                                     <div className="grid grid-cols-4 gap-3">
                                                         <div className="bg-black/40 border border-white/5 rounded-xl p-2 flex flex-col gap-2 justify-center">
                                                             <div className="h-8 relative rounded-lg overflow-hidden border border-white/10">
-                                                                <input type="color" value={editingBanner.descriptionColor || '#000000'} onChange={e => setEditingBanner({...editingBanner, descriptionColor: e.target.value})} className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer" />
+                                                                <input type="color" value={editingBanner.descriptionColor || '#000000'} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionColor: e.target.value} : null)} className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer" />
                                                             </div>
-                                                            <input type="text" value={editingBanner.descriptionColor || ''} onChange={e => setEditingBanner({...editingBanner, descriptionColor: e.target.value})} placeholder="#HEX" className="bg-transparent text-[8px] font-mono text-center outline-none text-white/20" />
+                                                            <input type="text" value={editingBanner.descriptionColor || ''} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionColor: e.target.value} : null)} placeholder="#HEX" className="bg-transparent text-[8px] font-mono text-center outline-none text-white/20" />
                                                         </div>
-                                                        <select value={editingBanner.descriptionSize || "text-base"} onChange={e => setEditingBanner({...editingBanner, descriptionSize: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.descriptionSize || "text-base"} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionSize: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             {[
                                                                 'text-[10px]', 'text-[12px]', 'text-xs', 'text-sm', 'text-base', 
                                                                 'text-lg', 'text-xl', 'text-2xl', 'text-3xl', 'text-4xl', 
@@ -495,7 +508,7 @@ export default function HeroEditor() {
                                                                 <option key={s} value={s} className="bg-[#1a1d18] font-sans">{i + 1}</option>
                                                             ))}
                                                         </select>
-                                                        <select value={editingBanner.descriptionSpacing || "tracking-normal"} onChange={e => setEditingBanner({...editingBanner, descriptionSpacing: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.descriptionSpacing || "tracking-normal"} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionSpacing: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-xs font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             {[
                                                                 'tracking-[-0.1em]', 'tracking-[-0.05em]', 'tracking-tighter', 'tracking-tight', 
                                                                 'tracking-normal', 'tracking-wide', 'tracking-wider', 'tracking-widest', 
@@ -504,7 +517,7 @@ export default function HeroEditor() {
                                                                 <option key={s} value={s} className="bg-[#1a1d18] font-sans">{i + 1}</option>
                                                             ))}
                                                         </select>
-                                                        <select value={editingBanner.descriptionFont || "Sans"} onChange={e => setEditingBanner({...editingBanner, descriptionFont: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[8px] font-black uppercase tracking-widest outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
+                                                        <select value={editingBanner.descriptionFont || "Sans"} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionFont: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[8px] font-black uppercase tracking-widest outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer">
                                                             <option value="Serif" className="bg-[#1a1d18]">Serif</option>
                                                             <option value="Namaste" className="bg-[#1a1d18]">Namaste</option>
                                                             <option value="Sans" className="bg-[#1a1d18]">Sans</option>
@@ -513,7 +526,7 @@ export default function HeroEditor() {
 
                                                     <div className="flex flex-col gap-2">
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Top Gap</span>
-                                                        <select value={editingBanner.descriptionTopGap || "0"} onChange={e => setEditingBanner({...editingBanner, descriptionTopGap: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
+                                                        <select value={editingBanner.descriptionTopGap || "0"} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionTopGap: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
                                                             {[0,1,2,3,4,5,6,8,10,12,16,20].map((v, i) => (
                                                                 <option key={v} value={v} className="bg-[#1a1d18]">{i + 1}</option>
                                                             ))}
@@ -522,7 +535,7 @@ export default function HeroEditor() {
 
                                                     <div className="flex flex-col gap-2">
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Btm Gap</span>
-                                                        <select value={editingBanner.descriptionBottomGap || "0"} onChange={e => setEditingBanner({...editingBanner, descriptionBottomGap: e.target.value})} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
+                                                        <select value={editingBanner.descriptionBottomGap || "0"} onChange={e => setEditingBanner(prev => prev ? {...prev, descriptionBottomGap: e.target.value} : null)} className="bg-black/40 border border-white/5 rounded-xl text-center text-[10px] font-bold outline-none focus:border-amber-500/50 text-white appearance-none cursor-pointer p-1">
                                                             {[0,1,2,3,4,5,6,8,10,12,16,20].map((v, i) => (
                                                                 <option key={v} value={v} className="bg-[#1a1d18]">{i + 1}</option>
                                                             ))}
@@ -537,18 +550,18 @@ export default function HeroEditor() {
                                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-6 border-t border-white/10">
                                             <div className="space-y-4">
                                                 <label className="text-[10px] font-black text-amber-500 uppercase tracking-widest px-1">Visual Assets</label>
-                                                <MediaUploader value={editingBanner.images} onChange={urls => setEditingBanner({...editingBanner, images: urls})} type="image" multiple={true} />
-                                                <input value={editingBanner.videoUrl || ''} onChange={e => setEditingBanner({...editingBanner, videoUrl: e.target.value})} placeholder="Direct Video URL (mp4, webm)" className="w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-[10px] outline-none focus:border-amber-500/50" />
+                                                <MediaUploader value={editingBanner.images} onChange={urls => setEditingBanner(prev => prev ? {...prev, images: urls} : null)} type="image" multiple={true} />
+                                                <input value={editingBanner.videoUrl || ''} onChange={e => setEditingBanner(prev => prev ? {...prev, videoUrl: e.target.value} : null)} placeholder="Direct Video URL (mp4, webm)" className="w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-[10px] outline-none focus:border-amber-500/50" />
                                             </div>
                                             <div className="space-y-6">
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div className="space-y-2">
                                                         <span className="text-[8px] text-white/20 uppercase font-black tracking-widest pl-1">Link URL</span>
-                                                        <input value={editingBanner.ctaLink} onChange={e => setEditingBanner({...editingBanner, ctaLink: e.target.value})} placeholder="https://..." className="w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-[10px] outline-none focus:border-amber-500/50" />
+                                                        <input value={editingBanner.ctaLink} onChange={e => setEditingBanner(prev => prev ? {...prev, ctaLink: e.target.value} : null)} placeholder="https://..." className="w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-[10px] outline-none focus:border-amber-500/50" />
                                                     </div>
                                                     <div className="space-y-2">
                                                         <span className="text-[8px] text-white/20 uppercase font-black tracking-widest pl-1">Button text</span>
-                                                        <input value={editingBanner.ctaText} onChange={e => setEditingBanner({...editingBanner, ctaText: e.target.value})} placeholder="Shop Now" className="w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-[10px] outline-none focus:border-amber-500/50" />
+                                                        <input value={editingBanner.ctaText} onChange={e => setEditingBanner(prev => prev ? {...prev, ctaText: e.target.value} : null)} placeholder="Shop Now" className="w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-[10px] outline-none focus:border-amber-500/50" />
                                                     </div>
                                                 </div>
                                                 <div className="space-y-4">
@@ -556,7 +569,7 @@ export default function HeroEditor() {
                                                         <label className="text-[10px] font-black text-amber-500 uppercase tracking-widest">Rotation Tempo</label>
                                                         <span className="text-[10px] font-black text-white/60 bg-black/50 px-3 py-1 rounded-full border border-white/5">{(editingBanner.speed / 1000).toFixed(1)}s</span>
                                                     </div>
-                                                    <input type="range" min="1000" max="10000" step="500" value={editingBanner.speed} onChange={e => setEditingBanner({...editingBanner, speed: parseInt(e.target.value)})} className="w-full accent-amber-500 h-1.5 bg-black/40 rounded-full appearance-none cursor-pointer" />
+                                                    <input type="range" min="1000" max="10000" step="500" value={editingBanner.speed} onChange={e => setEditingBanner(prev => prev ? {...prev, speed: parseInt(e.target.value)} : null)} className="w-full accent-amber-500 h-1.5 bg-black/40 rounded-full appearance-none cursor-pointer" />
                                                 </div>
 
                                                 <div className="flex items-center justify-between p-4 bg-black/40 border border-white/5 rounded-2xl group hover:border-amber-500/30 transition-all">
@@ -568,7 +581,7 @@ export default function HeroEditor() {
                                                         </div>
                                                     </div>
                                                     <button 
-                                                        onClick={() => setEditingBanner({...editingBanner, show_leaf: !editingBanner.show_leaf})}
+                                                        onClick={() => setEditingBanner(prev => prev ? {...prev, show_leaf: !prev.show_leaf} : null)}
                                                         className={cn(
                                                             "px-5 py-2.5 rounded-full text-[8px] font-black uppercase tracking-widest transition-all border shadow-lg",
                                                             editingBanner.show_leaf 
@@ -594,7 +607,7 @@ export default function HeroEditor() {
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Button BG</span>
                                                         <div className="relative group">
                                                             <div className="h-8 rounded-xl border border-white/10 shadow-inner group-hover:border-amber-500/30 transition-all cursor-pointer overflow-hidden relative">
-                                                                <input type="color" value={editingBanner.ctaBgColor?.startsWith('#') ? editingBanner.ctaBgColor : `#${editingBanner.ctaBgColor || 'ffffff'}`} onChange={e => setEditingBanner({...editingBanner, ctaBgColor: e.target.value})} className="absolute inset-0 w-full h-full cursor-pointer opacity-0" />
+                                                                <input type="color" value={editingBanner.ctaBgColor?.startsWith('#') ? editingBanner.ctaBgColor : `#${editingBanner.ctaBgColor || 'ffffff'}`} onChange={e => setEditingBanner(prev => prev ? {...prev, ctaBgColor: e.target.value} : null)} className="absolute inset-0 w-full h-full cursor-pointer opacity-0" />
                                                                 <div className="absolute inset-0 pointer-events-none" style={{ background: editingBanner.ctaBgColor?.startsWith('#') ? editingBanner.ctaBgColor : `#${editingBanner.ctaBgColor || 'ffffff'}` }} />
                                                             </div>
                                                             <input 
@@ -602,7 +615,7 @@ export default function HeroEditor() {
                                                                 value={editingBanner.ctaBgColor || ""} 
                                                                 onChange={e => {
                                                                     const val = e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`;
-                                                                    setEditingBanner({...editingBanner, ctaBgColor: val});
+                                                                    setEditingBanner(prev => prev ? {...prev, ctaBgColor: val} : null);
                                                                 }}
                                                                 className="mt-2 w-full bg-transparent text-[8px] font-mono text-amber-500/80 text-center uppercase tracking-tighter outline-none border-b border-amber-500/20 pb-1"
                                                                 placeholder="#FFFFFF"
@@ -614,7 +627,7 @@ export default function HeroEditor() {
                                                         <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] text-center">Button Font</span>
                                                         <div className="relative group">
                                                             <div className="h-8 rounded-xl border border-white/10 shadow-inner group-hover:border-amber-500/30 transition-all cursor-pointer overflow-hidden relative">
-                                                                <input type="color" value={editingBanner.ctaTextColor?.startsWith('#') ? editingBanner.ctaTextColor : `#${editingBanner.ctaTextColor || '000000'}`} onChange={e => setEditingBanner({...editingBanner, ctaTextColor: e.target.value})} className="absolute inset-0 w-full h-full cursor-pointer opacity-0" />
+                                                                <input type="color" value={editingBanner.ctaTextColor?.startsWith('#') ? editingBanner.ctaTextColor : `#${editingBanner.ctaTextColor || '000000'}`} onChange={e => setEditingBanner(prev => prev ? {...prev, ctaTextColor: e.target.value} : null)} className="absolute inset-0 w-full h-full cursor-pointer opacity-0" />
                                                                 <div className="absolute inset-0 pointer-events-none" style={{ background: editingBanner.ctaTextColor?.startsWith('#') ? editingBanner.ctaTextColor : `#${editingBanner.ctaTextColor || '000000'}` }} />
                                                             </div>
                                                             <input 
@@ -622,7 +635,7 @@ export default function HeroEditor() {
                                                                 value={editingBanner.ctaTextColor || ""} 
                                                                 onChange={e => {
                                                                     const val = e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`;
-                                                                    setEditingBanner({...editingBanner, ctaTextColor: val});
+                                                                    setEditingBanner(prev => prev ? {...prev, ctaTextColor: val} : null);
                                                                 }}
                                                                 className="mt-2 w-full bg-transparent text-[8px] font-mono text-amber-500/80 text-center uppercase tracking-tighter outline-none border-b border-amber-500/20 pb-1"
                                                                 placeholder="#000000"

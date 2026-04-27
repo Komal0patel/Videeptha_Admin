@@ -32,7 +32,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const savedToken = localStorage.getItem('token');
             if (savedToken) {
                 try {
-                    const res = await api.get('/accounts/me/');
+                    const res = await api.get('accounts/me/');
                     const { user: userData, profile } = res.data;
                     setUser({ ...userData, profile });
                 } catch (err) {

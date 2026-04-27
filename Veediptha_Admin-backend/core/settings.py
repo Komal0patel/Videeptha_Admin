@@ -159,8 +159,11 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    CORS_ALLOW_ALL_ORIGINS = False
-    CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=['http://localhost:5176', 'http://localhost:5177', 'http://localhost:5178'])
+    CORS_ALLOW_ALL_ORIGINS = True # Set to True to avoid issues with varying local ports
+    CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=[
+        'http://localhost:5173', 'http://localhost:5174', 'http://localhost:5176', 
+        'http://localhost:5177', 'http://localhost:5178', 'http://127.0.0.1:5178'
+    ])
 
 # Internationalization
 LANGUAGE_CODE = 'en-us'
@@ -169,8 +172,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
-MEDIA_URL = '/assets/'
-MEDIA_ROOT = Path('d:/Veediptha_Foods/shared_media')
+MEDIA_URL = '/media/'
+MEDIA_ROOT = r'D:\Veediptha_Foods\shared_media'
 
 DEFAULT_AUTO_FIELD = 'django_mongodb_backend.fields.ObjectIdAutoField'
 SILENCED_SYSTEM_CHECKS = ['mongodb.E001', 'mongodb.fields.auto.E001']
@@ -222,5 +225,6 @@ LOGGING = {
     },
 }
 
-# Increase upload limit to 50MB for video base64 strings
-DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800
+# Increase upload limit to 100MB for video base64 strings and large images
+DATA_UPLOAD_MAX_MEMORY_SIZE = 104857600
+FILE_UPLOAD_MAX_MEMORY_SIZE = 104857600

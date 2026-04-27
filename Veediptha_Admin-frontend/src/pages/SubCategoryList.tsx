@@ -2,16 +2,27 @@ import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { 
     Plus, Search, Edit3, Trash2, Image as ImageIcon, 
-    Tag, ChevronRight, X, Save, AlertCircle, Link
+    Tag, X, Save, Link
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { SubCategory } from '../types';
+import { API_BASE } from '../config';
 
 const SubCategoryList = () => {
     const { subCategories, mainCategories, addSubCategory, updateSubCategory, deleteSubCategory } = useStore();
     const [isEditorOpen, setIsEditorOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Partial<SubCategory> | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const resolveImageUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `${API_BASE}${path}`;
+    };
 
     const filteredCategories = subCategories.filter(cat => 
         cat.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -105,7 +116,7 @@ const SubCategoryList = () => {
                             <div className="col-span-4 flex items-center gap-4">
                                 <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/5 overflow-hidden flex-shrink-0">
                                     {category.media_url ? (
-                                        <img src={category.media_url} className="w-full h-full object-cover" />
+                                        <img src={resolveImageUrl(category.media_url)} className="w-full h-full object-cover" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-slate-800"><ImageIcon size={18} /></div>
                                     )}

@@ -6,6 +6,17 @@ import { cn } from '../utils/cn';
 const PromotionList = () => {
     const { promotions, deletePromotion, updatePromotion } = useStore();
 
+    const resolveMediaUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `https://testsitesdev.cloud${path}`;
+    };
+
     const toggleStatus = (promo: any) => {
         updatePromotion(promo._id || promo.id, { ...promo, is_active: !promo.is_active });
     };
@@ -35,9 +46,9 @@ const PromotionList = () => {
                         {/* Preview Area */}
                         <div className="aspect-video relative overflow-hidden bg-slate-900 flex items-center justify-center">
                             {promo.background_type === 'image' && promo.background_image ? (
-                                <img src={promo.background_image} alt="" className="w-full h-full object-cover opacity-60" />
+                                <img src={resolveMediaUrl(promo.background_image)} alt="" className="w-full h-full object-cover opacity-60" />
                             ) : promo.background_type === 'video' && promo.background_video ? (
-                                <video src={promo.background_video} className="w-full h-full object-cover opacity-60" muted loop autoPlay />
+                                <video src={resolveMediaUrl(promo.background_video)} className="w-full h-full object-cover opacity-60" muted loop autoPlay />
                             ) : (
                                 <div
                                     className="w-full h-full opacity-60"
