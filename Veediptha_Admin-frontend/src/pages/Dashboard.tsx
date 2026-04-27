@@ -4,14 +4,19 @@ import { ShoppingBag, Tag, DollarSign, ArrowUpRight, Plus, Palette, Clock, Check
 import { Link } from 'react-router-dom';
 import type { Product, Order } from '../types';
 import BillingCard from '../components/BillingCard';
+import { API_BASE } from '../config';
 
 const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL || 'http://localhost:5176';
 
-const resolveImageUrl = (url: string | undefined) => {
+const resolveImageUrl = (url?: string) => {
     if (!url) return '';
-    if (url.startsWith('data:') || url.startsWith('http')) return url;
-    if (url.startsWith('/assets')) return `${WEBSITE_URL}${url}`;
-    return url;
+    if (url.startsWith('http') || url.startsWith('data:')) return url;
+    
+    let path = url.startsWith('/') ? url : `/${url}`;
+    if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+        path = `/media${path}`;
+    }
+    return `${API_BASE}${path}`;
 };
 
 const Dashboard = () => {

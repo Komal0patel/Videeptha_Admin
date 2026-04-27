@@ -16,13 +16,14 @@ class ImageUploadView(APIView):
         if not file_obj:
             return Response({'error': 'No file provided'}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Generate a unique filename
-        filename = f"{uuid.uuid4()}{os.path.splitext(file_obj.name)[1]}"
+        # Use original filename
+        filename = file_obj.name
+        
+        # Save file (Django will handle duplicates by adding a suffix if necessary)
         path = default_storage.save(filename, ContentFile(file_obj.read()))
 
-        # Build absolute URL
-        # request.build_absolute_uri() might return http://localhost:8000/media/...
-        # We need to ensure it's correct.
-        file_url = request.build_absolute_uri(settings.MEDIA_URL + path)
-
-        return Response({'url': file_url}, status=status.HTTP_201_CREATED)
+        # Return the path (which is the filename in media/)
+        return Response({
+            'url': f"/media/{path}",
+            'filename': path
+        }, status=status.HTTP_201_CREATED)

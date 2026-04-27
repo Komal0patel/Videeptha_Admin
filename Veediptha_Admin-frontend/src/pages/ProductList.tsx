@@ -6,11 +6,15 @@ import { useStore } from '../context/StoreContext';
 
 const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL || 'http://localhost:5176';
 
-const resolveImageUrl = (url: string | undefined) => {
+const resolveImageUrl = (url?: string) => {
     if (!url) return '';
-    if (url.startsWith('data:') || url.startsWith('http')) return url;
-    if (url.startsWith('/assets')) return `${WEBSITE_URL}${url}`;
-    return url;
+    if (url.startsWith('http') || url.startsWith('data:')) return url;
+    
+    let path = url.startsWith('/') ? url : `/${url}`;
+    if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+        path = `/media${path}`;
+    }
+    return `https://testsitesdev.cloud${path}`;
 };
 
 

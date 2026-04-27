@@ -38,8 +38,12 @@ const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL || 'http://localhost:5176';
 const resolveImageUrl = (url: string | undefined) => {
     if (!url) return '';
     if (url.startsWith('data:') || url.startsWith('http')) return url;
-    if (url.startsWith('/assets')) return `${WEBSITE_URL}${url}`;
-    return url;
+    
+    let path = url.startsWith('/') ? url : `/${url}`;
+    if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+        path = `/media${path}`;
+    }
+    return `https://testsitesdev.cloud${path}`;
 };
 
 const StoryEditor = () => {
@@ -193,7 +197,7 @@ const StoryEditor = () => {
             const res = await api.post('/upload/', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
-            const fileUrl = res.data.url;
+            const fileUrl = res.data.filename;
             if (blockId === 'root') {
                 setStoryData(prev => ({ ...prev, [field]: fileUrl }));
             } else {

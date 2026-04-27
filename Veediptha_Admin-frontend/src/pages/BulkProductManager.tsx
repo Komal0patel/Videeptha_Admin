@@ -19,6 +19,16 @@ const BulkProductManager = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterCategory, setFilterCategory] = useState<string>('all');
     const [isBulkEditorOpen, setIsBulkEditorOpen] = useState(false);
+    const resolveImageUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `https://testsitesdev.cloud${path}`;
+    };
     
     const [bulkUpdates, setBulkUpdates] = useState<Partial<Product>>({
         main_category_id: '',
@@ -232,7 +242,7 @@ const BulkProductManager = () => {
                                             <div className="flex items-center gap-4">
                                                 <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/5 flex-shrink-0 overflow-hidden relative">
                                                     {product.images?.[0] ? (
-                                                        <img src={product.images[0]} className="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
+                                                        <img src={resolveImageUrl(product.images[0])} className="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center text-slate-800 italic"><Package size={20} /></div>
                                                     )}

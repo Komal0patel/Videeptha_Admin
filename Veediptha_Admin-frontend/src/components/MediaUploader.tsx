@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Upload, X, Loader2, FileVideo } from 'lucide-react';
 import api from '../services/api';
+import { API_BASE } from '../config';
 
 interface MediaUploaderProps {
     value: string[];
@@ -19,8 +20,19 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
 }) => {
     const [uploading, setUploading] = useState(false);
 
+    const resolveMediaUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `${API_BASE}${path}`;
+    };
+
     const isVideo = (url: string) => {
-        return url.match(/\.(mp4|webm|ogg|mov)$|^data:video/i);
+        return url.toLowerCase().match(/\.(mp4|webm|ogg|mov)$|^data:video/i);
     };
 
     const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,21 +40,26 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
         if (!files || files.length === 0) return;
 
         setUploading(true);
+        const MAX_SIZE = 100 * 1024 * 1024; // 100MB limit
         const newUrls: string[] = [];
 
         try {
             for (let i = 0; i < files.length; i++) {
+                if (files[i].size > MAX_SIZE) {
+                    alert(`File "${files[i].name}" is too large (max 100MB).`);
+                    continue;
+                }
                 const formData = new FormData();
                 formData.append('file', files[i]);
 
-                const response = await api.post('/upload/', formData, {
+                const response = await api.post('upload/', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     }
                 });
 
-                if (response.data.url) {
-                    newUrls.push(response.data.url);
+                if (response.data.filename) {
+                    newUrls.push(response.data.filename);
                 }
             }
 
@@ -54,7 +71,11 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
 
         } catch (error) {
             console.error("Upload failed", error);
-            alert("Upload failed. Please try again.");
+            if ((error as any).response?.status === 413) {
+                alert("Upload failed: The file is too large for the server. Please try a smaller file (under 100MB).");
+            } else {
+                alert("Upload failed: Connection error or server limit reached. Please try a smaller file or check your connection.");
+            }
         } finally {
             setUploading(false);
             event.target.value = '';
@@ -73,7 +94,7 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
                         {isVideo(url) ? (
                             <div className="w-full h-full bg-black rounded-xl border border-white/10 overflow-hidden">
                                 <video
-                                    src={url}
+                                    src={resolveMediaUrl(url)}
                                     autoPlay
                                     muted
                                     loop
@@ -86,7 +107,7 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
                             </div>
                         ) : (
                             <img
-                                src={url}
+                                src={resolveMediaUrl(url)}
                                 alt={`Uploaded ${index}`}
                                 className="w-full h-full object-cover rounded-xl border border-white/10 shadow-lg"
                             />

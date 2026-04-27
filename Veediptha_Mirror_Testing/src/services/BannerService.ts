@@ -3,7 +3,7 @@
  * Consolidates all data synchronization and architectural resolvers.
  */
 
-export const BACKEND_URL = 'http://localhost:8000';
+export const BACKEND_URL = 'https://testsitesdev.cloud';
 export const API_URL = `${BACKEND_URL}/api`;
 
 export interface BannerData {
@@ -74,8 +74,8 @@ export const getMediaUrl = (url?: string) => {
     if (url.startsWith('http') || url.startsWith('data:')) return url;
     
     let path = url.startsWith('/') ? url : `/${url}`;
-    if (!path.startsWith('/assets/') && !path.startsWith('/static/')) {
-        path = `/assets${path}`;
+    if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+        path = `/media${path}`;
     }
     return `${BACKEND_URL}${path}`;
 };

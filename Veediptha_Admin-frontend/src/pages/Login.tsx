@@ -37,7 +37,7 @@ const Login = () => {
 
         try {
             // Backend expects 'email' not 'username'
-            const response = await api.post('/accounts/login/', {
+            const response = await api.post('accounts/login/', {
                 email: username,
                 password,
                 portal: 'admin'
@@ -73,7 +73,7 @@ const Login = () => {
         setError('');
         setSuccessMsg('');
         try {
-            await api.post('/accounts/password-reset/', { email });
+            await api.post('accounts/password-reset/', { email });
             setSuccessMsg('Reset code sent to your email');
             setView('reset');
         } catch (err: any) {
@@ -89,7 +89,7 @@ const Login = () => {
         setError('');
         setSuccessMsg('');
         try {
-            await api.post('/accounts/password-reset-confirm/', {
+            await api.post('accounts/password-reset-confirm/', {
                 email,
                 otp,
                 new_password: newPassword

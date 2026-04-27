@@ -6,6 +6,16 @@ const StockManagement = () => {
     const { products, updateStock } = useStore();
     const [searchTerm, setSearchTerm] = useState('');
     const [stockAdjustments, setStockAdjustments] = useState<Record<string, { change: number; reason: string }>>({});
+    const resolveImageUrl = (url?: string) => {
+        if (!url) return '';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        
+        let path = url.startsWith('/') ? url : `/${url}`;
+        if (!path.startsWith('/media/') && !path.startsWith('/static/')) {
+            path = `/media${path}`;
+        }
+        return `https://testsitesdev.cloud${path}`;
+    };
 
     const filteredProducts = products.filter(product =>
         product.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -82,7 +92,7 @@ const StockManagement = () => {
                         <div key={product.id || product._id} className="glass rounded-[2.5rem] border border-white/10 p-7 flex flex-col lg:flex-row items-center gap-7 group hover:border-primary-500/30 transition-all bg-gradient-to-br from-white/[0.02] to-transparent shadow-xl">
                             <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white/5 border border-white/10 shrink-0 shadow-inner">
                                 {product.images?.[0] ? (
-                                    <img src={product.images[0]} alt="" className="w-full h-full object-cover" />
+                                    <img src={resolveImageUrl(product.images[0])} alt="" className="w-full h-full object-cover" />
                                 ) : (
                                     <Package className="w-full h-full p-5 text-slate-700" />
                                 )}

@@ -75,6 +75,13 @@ class BannerSerializer(serializers.ModelSerializer):
     id = serializers.CharField(read_only=True)
     _id = serializers.CharField(source='id', read_only=True)
     title = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    subtitle = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    description = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    titleColor = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    subtitleColor = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    descriptionColor = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    ctaTextColor = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    ctaBgColor = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     show_leaf = serializers.BooleanField(required=False, allow_null=True)
     class Meta:
         model = Banner
